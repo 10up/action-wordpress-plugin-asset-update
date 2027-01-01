@@ -162,14 +162,15 @@ echo "➤ Preparing files..."
 # This is needed because composer dynamically generates files using hashing.
 # In reality, the files are not changed, but SVN thinks they are and processing will be stopped.
 
-# Check if vendor/composer has changes
-if [[ -n $(svn stat trunk/vendor/composer) ]]; then
+# If the build removed vendor, SVN cannot revert its children. Let the trunk
+# check below report the deletion as an unexpected change instead.
+if [[ -d trunk/vendor && -n $(svn stat trunk/vendor/composer) ]]; then
     echo "ℹ︎ Reverting changes in vendor/composer directory"
     svn revert --depth=infinity trunk/vendor/composer
 fi
 
 # Check if vendor/autoload.php has changes
-if [[ -n $(svn stat trunk/vendor/autoload.php) ]]; then
+if [[ -d trunk/vendor && -n $(svn stat trunk/vendor/autoload.php) ]]; then
     echo "ℹ︎ Reverting changes to vendor/autoload.php"
     svn revert trunk/vendor/autoload.php
 fi
